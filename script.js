@@ -1,4 +1,4 @@
-/* 智贸法桥官网交互：滚动显现 / 数字计数 / 界面切换 / 菜单 / 证书灯箱 */
+/* 智贸法桥官网交互：滚动显现 / 数字计数 / 产品与证据演示 / 菜单 / 证书灯箱 */
 (function () {
   'use strict'
 
@@ -100,6 +100,37 @@
       }
       if (caption) caption.textContent = screens[i].caption
       if (stageCurrent) stageCurrent.textContent = String(i + 1).padStart(2, '0')
+    })
+  })
+
+  // --- 证据封存三步演示 ---
+  var evidenceTabs = Array.prototype.slice.call(document.querySelectorAll('.evidence-tab'))
+  var evidenceImage = document.getElementById('evidenceImage')
+  var evidenceStatus = document.getElementById('evidenceStatus')
+  var evidenceSteps = [
+    { src: 'assets/demo/evidence-input.jpg', alt: '证据封存：选择待校验文件', title: '输入', copy: '读取文件并在浏览器本地计算摘要，不上传原文。' },
+    { src: 'assets/demo/evidence-receipt.jpg', alt: '证据封存：生成文件摘要与封签回执', title: '封签', copy: '记录文件名、大小、SHA-256 摘要与封签时间，形成可下载回执。' },
+    { src: 'assets/demo/evidence-verify.jpg', alt: '证据封存：重新计算摘要并显示文件一致', title: '复验', copy: '重新计算当前文件摘要并与回执比对；文件一致性与时间证明状态分开显示。' }
+  ]
+  evidenceTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var i = Number(tab.dataset.index || 0)
+      var step = evidenceSteps[i]
+      if (!step) return
+      evidenceTabs.forEach(function (t) {
+        var active = t === tab
+        t.classList.toggle('active', active)
+        t.setAttribute('aria-selected', String(active))
+      })
+      if (evidenceImage) {
+        evidenceImage.style.opacity = '0'
+        window.setTimeout(function () {
+          evidenceImage.src = step.src
+          evidenceImage.alt = step.alt
+          evidenceImage.style.opacity = '1'
+        }, 120)
+      }
+      if (evidenceStatus) evidenceStatus.innerHTML = '<strong>' + step.title + '</strong><span>' + step.copy + '</span>'
     })
   })
 
